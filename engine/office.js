@@ -477,7 +477,7 @@ export function mountOffice(DATA){
       ${(z0.tasks || []).length ? `<div class="sec">Việc đang theo dõi</div><ul class="tasks">${z0.tasks.map(t => `<li class="${t.state}"><i></i><span>${t.t}</span><small>${t.due || ''}</small></li>`).join('')}</ul>` : ''}`;
     panel.classList.add('open');
     const c = o.g.position.clone();
-    const sh = innerWidth > 720 ? 3.2 : 0, dz2 = innerWidth > 720 ? 0 : 3; flyTo(c.clone().add(new THREE.Vector3(8 + sh, 22, 17 + dz2)), c.clone().add(new THREE.Vector3(sh, 0, dz2)));
+    const sh = innerWidth > 720 ? 3.2 : 0, dz2 = innerWidth > 720 ? 0 : 3; flyTo(c.clone().add(new THREE.Vector3(9 + sh, 24, 18 + dz2)), c.clone().add(new THREE.Vector3(sh, 0, dz2)));
   }
   function overview(){ panel.classList.remove('open'); flyTo(HOME.p.clone(), HOME.t.clone()); }
   $('#panel .x').onclick = overview;
@@ -511,7 +511,7 @@ export function mountOffice(DATA){
         hubFx.papers.forEach((q, i) => { const a = q.a + t*.5; q.pp.position.set(Math.cos(a)*1.6, q.y + Math.sin(t*1.5 + i)*.2, Math.sin(a)*1.6); q.pp.rotation.set(.3, -a, .2*Math.sin(t + i)); }); }
     }
     controls.update(); renderer.render(scene, camera);
-    const W = innerWidth, H = innerHeight, near = camera.position.distanceTo(controls.target) < S*.75;
+    const W = innerWidth, H = innerHeight, near = camera.position.distanceTo(controls.target) < S*1.05;
     for (const L of labels){
       L.obj.getWorldPosition(tmp).add(L.off).project(camera);
       const off = tmp.z > 1 || Math.abs(tmp.x) > 1.15 || Math.abs(tmp.y) > 1.15;
