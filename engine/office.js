@@ -457,7 +457,7 @@ export function mountOffice(DATA){
   $('#ticker').innerHTML = tick.map(t => `<div class="tk">${t}</div>`).join('');
 
   // ───────── camera / interaction ─────────
-  const HOME = {p:new THREE.Vector3(S*.62, S*.78, S*1.02), t:new THREE.Vector3(0, 0, S*.03)};
+  const HOME = {p:new THREE.Vector3(S*.78, S*.98, S*1.28), t:new THREE.Vector3(0, -1, S*.04)};
   camera.position.copy(HOME.p); controls.target.copy(HOME.t);
   let flying = null;
   const flyTo = (p, t) => { flying = {k:0, p0:camera.position.clone(), t0:controls.target.clone(), p1:p, t1:t}; };
