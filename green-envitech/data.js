@@ -36,7 +36,7 @@ export default {
       id: 'sang-lap', cell: [0, 0], type: 'meeting', color: '#6366f1',
       name: 'Hội đồng sáng lập', lead: 'Ông Nguyễn Duy Sự', status: 'ok',
       board: 'Chuỗi giá trị',
-      metric: { label: 'Nguyên tắc', value: '1 người', sub: 'mỗi lĩnh vực một người chịu trách nhiệm cuối cùng' },
+      metric: { label: 'Sáng lập viên', value: '3', sub: 'mỗi lĩnh vực một người chịu trách nhiệm cuối cùng' },
       staff: [
         { name: 'Nguyễn Duy Sự', role: 'Tổng Giám đốc · điều hành & kinh doanh' },
         { name: 'Bùi Đức Huy', role: 'Phụ trách nghiệp vụ môi trường', hair: '#1f2937' },
