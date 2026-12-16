@@ -468,7 +468,7 @@ export function mountOffice(DATA){
     panel.style.setProperty('--c', z0.color);
     $('#p-owner').textContent = z0.lead ? `Phụ trách: ${z0.lead}` : (z0.kicker || '');
     $('#p-name').textContent = z0.name;
-    const team = [...(z0.staff || []), ...(z0.extra || [])].filter(s => s.name);
+    const team = [...(z0.staff || []), ...(z0.extra || [])].filter(s => s && s.name);
     $('#p-body').innerHTML = `
       ${z0.metric ? `<div class="big"><b>${z0.metric.value}</b><span class="sub">${z0.metric.label}</span></div><div class="sub">${z0.metric.sub || ''}</div>` : ''}
       ${team.length ? `<div class="sec">Nhân sự</div><div class="staff">${team.map((s, i) => `<div><span class="av" style="background:${i ? B.accent : z0.color}">${initials(s.name)}</span><span><b>${s.name}</b><small>${s.role || ''}</small></span></div>`).join('')}</div>` : ''}
