@@ -49,6 +49,8 @@ button.tk::after{content:'›';font-weight:800;color:var(--brand);margin-left:2p
 .name{position:absolute;left:0;top:0;font-size:11px;font-weight:600;background:rgba(15,23,42,.8);color:#fff;border-radius:6px;padding:1px 7px;white-space:nowrap;will-change:transform;transition:opacity .25s}
 .name small{opacity:.75;font-weight:500}
 .bub{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#10b981;color:#fff;border:2px solid #fff;box-shadow:0 3px 8px -3px rgba(15,23,42,.5);will-change:transform}
+.bub.photo{width:40px;height:40px;padding:0;overflow:hidden;border:3px solid var(--brand-2);background:#fff}.bub.photo img{width:100%;height:100%;object-fit:cover;display:block}
+img.av{object-fit:cover}
 .bub.blue{background:#2563eb}.bub.amber{background:#f59e0b}
 .hide{opacity:0!important;pointer-events:none!important}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 5px rgba(239,68,68,0)}}

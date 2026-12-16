@@ -15,6 +15,8 @@ export default {
   subtitle: 'Giải pháp Công nghệ xanh và Môi trường Việt Nam · Hà Nội – Hải Phòng',
   wallTitle: '100 ngày đầu · 18/8–25/11/2026',
   greetName: 'anh Willy',
+  // Ảnh chân dung (cắt từ ảnh phòng trà IMG_6291) — hiện trên đầu nhân vật và trong bảng chi tiết
+  avatars: { 'Nguyễn Duy Sự': './assets/avatar-su.jpg', 'Bùi Đức Huy': './assets/avatar-huy.jpg' },
   layout: { cols: 3, rows: 3 },
 
   kpis: [
@@ -35,9 +37,9 @@ export default {
     // ── hàng sau ──
     {
       id: 'sang-lap', cell: [0, 0], type: 'meeting', color: '#6366f1',
-      name: 'Hội đồng sáng lập', lead: 'Ông Nguyễn Duy Sự', status: 'ok',
+      name: 'Phòng trà · Hội đồng sáng lập', lead: 'Ông Nguyễn Duy Sự', status: 'ok',
       board: 'Chuỗi giá trị',
-      photo: './assets/phong-tra.jpg', photoCaption: 'Phòng trà của Chủ tịch Nguyễn Duy Sự',
+      style: 'tea', photo: './assets/phong-tra.jpg', photoCaption: 'Phòng trà của Chủ tịch Nguyễn Duy Sự — bản gốc của phòng này',
       metric: { label: 'Sáng lập viên', value: '3', sub: 'mỗi lĩnh vực một người chịu trách nhiệm cuối cùng' },
       staff: [
         { name: 'Nguyễn Duy Sự', role: 'Chủ tịch HĐQT · điều hành & kinh doanh' },
@@ -166,6 +168,8 @@ export default {
   ],
 
   walkers: [
+    { from: 'kinh-doanh', to: 'sang-lap', name: 'Nguyễn Duy Sự', role: 'Chủ tịch HĐQT', icon: '★', shirt: '#ffffff', hair: '#1f2937', what: 'Kế hoạch bán hàng 2027' },
+    { from: 'san-xuat', to: 'hub', name: 'Bùi Đức Huy', role: 'Nghiệp vụ môi trường', icon: '★', shirt: '#56603f', hair: '#111827', what: 'Giá sàn kỹ thuật cho khối Công nghệ' },
     { from: 'san-xuat', to: 'hub', icon: '📄', what: 'Khung hồ sơ môi trường cho khách mới' },
     { from: 'van-phong', to: 'kinh-doanh', name: 'Phạm Thị Phượng', role: 'hỗ trợ sales', female: true, icon: '✓', shirt: '#ffffff', what: 'Hợp đồng chờ ký' },
     { from: 'kinh-doanh', to: 'sanh', icon: '🤝', iconColor: 'blue', what: 'Báo giá cho khách đến tư vấn' },

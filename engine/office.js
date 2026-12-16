@@ -269,8 +269,11 @@ export function mountOffice(DATA){
   // ───────── DOM labels ─────────
   const labels = [], labelRoot = $('#labels');
   function addLabel(el, obj, y, {near=false}={}){ labelRoot.appendChild(el); const L = {el, obj, off:new THREE.Vector3(0, y, 0), near}; labels.push(L); return L; }
-  function nameTag(text, role, obj, y){ const el = document.createElement('div'); el.className = 'name'; el.innerHTML = role ? `${text} <small>· ${role}</small>` : text; return addLabel(el, obj, y, {near:true}); }
-  function bubble(icon, cls, obj, y){ const el = document.createElement('div'); el.className = `bub ${cls||''}`; el.textContent = icon; return addLabel(el, obj, y); }
+  const AV = DATA.avatars || {};
+  function nameTag(text, role, obj, y){ const el = document.createElement('div'); el.className = 'name'; el.innerHTML = role ? `${text} <small>· ${role}</small>` : text;
+    if (AV[text]){ obj.userData.hasAvatar = true; const b = document.createElement('div'); b.className = 'bub photo'; b.innerHTML = `<img src="${AV[text]}" alt="${text}">`; addLabel(b, obj, y + .75); }
+    return addLabel(el, obj, y, {near:true}); }
+  function bubble(icon, cls, obj, y){ if (obj.userData.hasAvatar) return null; const el = document.createElement('div'); el.className = `bub ${cls||''}`; el.textContent = icon; return addLabel(el, obj, y); }
 
   // ───────── zones ─────────
   const zones = {}, hits = [];
@@ -294,6 +297,72 @@ export function mountOffice(DATA){
       if (s.icon) bubble(s.icon, s.iconColor, pr.p, 2.75);
     });
     if (pairs) box(g, span, .36, .04, mat(B.primary, {roughness:.5}), x0 + span/2, .77, zc, {cast:false});
+  }
+
+  // phòng trà kiểu Á Đông: bàn gỗ hồng sắc, ghế bành móng ngựa, khay trà, tủ bác cổ, tranh sơn thủy
+  function teaRoom(g, z0, w, d){
+    const rose = mat('#5b2617', {roughness:.32, metalness:.05}), roseD = mat('#3d1810', {roughness:.4}), brass = mat('#c9a227', {roughness:.3, metalness:.6});
+    // thảm
+    plane(g, 4.8, 3.6, mat('#7f1d1d', {roughness:.95}), -.6, .035, 0); plane(g, 4.4, 3.2, mat('#d6c3a1', {roughness:.95}), -.6, .04, 0);
+    // bàn trà: mặt dày, yếm bàn, chân chân quỳ
+    const tx = -.6, TW = 2.8, TD = 1.25, TH = .66;
+    box(g, TW, .09, TD, rose, tx, TH, 0); box(g, TW - .14, .12, TD - .14, roseD, tx, TH - .12, 0);
+    for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]){ const L = box(g, .12, TH - .1, .12, rose, tx + lx*(TW/2 - .14), 0, lz*(TD/2 - .14)); box(g, .18, .06, .18, roseD, tx + lx*(TW/2 - .14), 0, lz*(TD/2 - .14), {cast:false}); }
+    box(g, TW - .4, .05, .05, roseD, tx, .14, -(TD/2 - .14), {cast:false}); box(g, TW - .4, .05, .05, roseD, tx, .14, TD/2 - .14, {cast:false});
+    // khay trà đá + ấm tử sa + chén
+    box(g, .95, .05, .5, mat('#1c1917', {roughness:.3}), tx - .55, TH + .09, 0, {cast:false});
+    for (let k = 0; k < 4; k++) box(g, .86, .006, .02, mat('#44403c'), tx - .55, TH + .14, -.18 + k*.12, {cast:false});
+    const clay = mat('#b45309', {roughness:.45});
+    sph(g, .12, clay, tx - .72, TH + .25, 0, .78); cyl(g, .05, .06, .04, clay, tx - .72, TH + .33, 0, 12); sph(g, .025, clay, tx - .72, TH + .39, 0);
+    const sp = cyl(g, .018, .028, .14, clay, tx - .58, TH + .2, 0, 8); sp.rotation.z = -1.0;
+    const cupM = mat('#f8fafc', {roughness:.25});
+    for (let k = 0; k < 6; k++){ const a = k/6*Math.PI*2; cyl(g, .035, .025, .045, cupM, tx - .35 + Math.cos(a)*.13, TH + .14, Math.sin(a)*.13, 12); }
+    // đĩa quả + chậu bonsai
+    cyl(g, .22, .17, .03, mat('#f1f5f9', {roughness:.3}), tx + .55, TH + .1, .1, 24);
+    for (let k = 0; k < 7; k++) sph(g, .065, mat(k%3 ? '#a3b30d' : '#ca8a04', {roughness:.6}), tx + .55 + Math.cos(k*.9)*.11*(k%2 + .4), TH + .19 + (k > 4 ? .06 : 0), .1 + Math.sin(k*.9)*.11*(k%2 + .4));
+    cyl(g, .1, .08, .08, mat('#065f46', {roughness:.4}), tx + 1.05, TH + .1, -.3, 14); sph(g, .14, mat('#3f7d45', {roughness:.9}), tx + 1.05, TH + .3, -.3, .7);
+    // ghế bành móng ngựa (lưng ở +z cục bộ)
+    const railG = GC.rail ??= new THREE.TorusGeometry(.3, .025, 6, 24, Math.PI);
+    function armchair(x, z, rot){
+      const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = rot; g.add(c);
+      box(c, .58, .06, .52, rose, 0, .44, 0);
+      for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(c, .05, .44, .05, roseD, lx*.25, 0, lz*.22);
+      box(c, .5, .04, .04, roseD, 0, .12, -.22, {cast:false});
+      box(c, .2, .5, .03, rose, 0, .5, .24);
+      for (const lx of [-1, 1]) box(c, .04, .38, .04, roseD, lx*.27, .5, .2);
+      const r = new THREE.Mesh(railG, rose); r.rotation.x = -Math.PI/2; r.position.set(0, .88, -.02); r.scale.set(1, 1.05, 1); r.castShadow = true; c.add(r);
+    }
+    const st = z0.staff || [];
+    const seats = [[-1.55, -1], [-.6, -1], [.35, -1], [-1.55, 1], [-.6, 1], [.35, 1]];
+    seats.forEach(([sx, side], i) => {
+      const rot = side < 0 ? Math.PI : 0, sz = side*1.02;
+      armchair(sx, sz + side*.1, rot);
+      const s = st[i]; if (!s) return;
+      const pr = person(g, sx, sz, rot, {seated:true, shirt:s.shirt || '#ffffff', female:!!s.female, hair:s.hair});
+      nameTag(s.name, s.role, pr.p, 2.3); if (s.icon) bubble(s.icon, s.iconColor, pr.p, 2.75);
+    });
+    // tủ bác cổ phía sau
+    const cab = new THREE.Group(); cab.position.set(-1.8, 0, -d/2 + .35); g.add(cab);
+    box(cab, 2.4, 2.3, .4, roseD, 0, 0, 0); box(cab, 2.5, .08, .46, rose, 0, 2.3, 0, {cast:false});
+    const cells = [[-.8, .25, .7, .5], [0, .25, .7, .5], [.8, .25, .7, .5], [-.6, .9, 1.1, .55], [.6, .9, 1.1, .55], [-.8, 1.6, .7, .55], [.15, 1.6, 1.1, .55], [.9, 1.6, .5, .55]];
+    const back = mat('#7c3a24', {roughness:.6});
+    cells.forEach(([cx, cy, cw, ch], i) => { box(cab, cw - .06, ch - .06, .06, back, cx, cy + .03, .14, {cast:false});
+      if (i === 0 || i === 4 || i === 6) { cyl(cab, .08, .11, .3, mat(i === 4 ? '#e0f2fe' : '#1e3a8a', {roughness:.25}), cx, cy + .03, .25, 16); sph(cab, .08, mat('#e0f2fe', {roughness:.25}), cx, cy + .38, .25); }
+      else if (i === 2 || i === 7) box(cab, .3, .22, .2, mat('#ca8a04', {roughness:.35, metalness:.4}), cx, cy + .03, .25);
+      else if (i === 1) { for (let k = 0; k < 4; k++) box(cab, .08, .32, .22, mat(['#991b1b', '#1e40af', '#a16207', '#166534'][k]), cx - .2 + k*.11, cy + .03, .25); }
+      else if (i === 3 || i === 5) { const sh = new THREE.Group(); sh.position.set(cx, cy + .05, .25); cab.add(sh); box(sh, .5, .2, .14, brass, 0, 0, 0); for (let k = 0; k < 3; k++) box(sh, .06, .22 + k*.04, .03, mat('#f8fafc'), -.16 + k*.16, .2, 0); }
+    });
+    // tranh sơn thủy dạng trục treo
+    const scroll = ctex(300, 700, (x, W, H) => { x.fillStyle = '#efe6d2'; x.fillRect(0, 0, W, H); x.fillStyle = '#d8c7a0'; x.fillRect(0, 0, W, 40); x.fillRect(0, H - 40, W, 40);
+      const m = (y, c, a) => { x.fillStyle = c; x.globalAlpha = a; x.beginPath(); x.moveTo(20, y + 120); x.bezierCurveTo(70, y - 40, 120, y + 60, 150, y); x.bezierCurveTo(190, y - 60, 240, y + 40, 280, y + 120); x.lineTo(280, y + 160); x.lineTo(20, y + 160); x.fill(); x.globalAlpha = 1; };
+      m(140, '#64748b', .5); m(260, '#334155', .65); m(400, '#1f2937', .75); x.fillStyle = '#0f766e'; x.globalAlpha = .6; x.fillRect(20, 540, 260, 60); x.globalAlpha = 1;
+      x.fillStyle = '#b91c1c'; x.fillRect(236, 70, 26, 26); x.fillStyle = '#111'; x.font = '28px serif'; x.fillText('山', 240, 140); x.fillText('水', 240, 176); });
+    const sc = new THREE.Group(); sc.position.set(.6, 0, -d/2 + .2); g.add(sc);
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(.9, 2.1), new THREE.MeshStandardMaterial({map:scroll, roughness:.8})); sm.position.set(0, 1.55, 0); sc.add(sm);
+    box(sc, 1.04, .05, .05, roseD, 0, 2.6, 0); box(sc, 1.04, .05, .05, roseD, 0, .48, 0); box(sc, .03, .2, .03, brass, 0, 2.62, 0, {cast:false});
+    // lục bình + cây kim tiền ở góc
+    cyl(g, .16, .2, .7, mat('#1e3a8a', {roughness:.25}), w/2 - .8, 0, -d/2 + .7, 20); sph(g, .17, mat('#1e3a8a', {roughness:.25}), w/2 - .8, .78, -d/2 + .7);
+    topiary(g, -w/2 + .6, d/2 - .7, .9);
   }
 
   // vách lửng sơn màu khu (mặt trong đậm), mép trên trắng, chân gỗ
@@ -323,6 +392,7 @@ export function mountOffice(DATA){
       case 'hub': buildHub(g, z0, w, d, door, skip); break;
       case 'meeting': {
         glassRoom(g, w, d, door, {skip});
+        if (z0.style === 'tea'){ teaRoom(g, z0, w, d); kpiBoard(g, 3.4, 2.6, -.5, z0); break; }
         box(g, 4.6, .07, 1.5, C.desk, -.6, .74, 0); box(g, .1, .74, 1.2, C.leg, -2.6, 0, 0); box(g, .1, .74, 1.2, C.leg, 1.4, 0, 0);
         const st = z0.staff || [];
         for (let i = 0; i < 6; i++){ const sx = -2.3 + (i%3)*1.7, sz = i < 3 ? -1.15 : 1.15, rot = i < 3 ? 0 : Math.PI;
@@ -337,13 +407,6 @@ export function mountOffice(DATA){
         box(wbG, .06, 1, .06, '#94a3b8', -.9, 0, 0); box(wbG, .06, 1, .06, '#94a3b8', .9, 0, 0);
         const wm = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.2), new THREE.MeshStandardMaterial({map:wb, roughness:.4})); wm.position.set(0, 1.62, .03); wbG.add(wm); box(wbG, 2.08, 1.28, .05, '#e2e8f0', 0, .98, 0);
         topiary(g, -4.6, -3.4, .9); topiary(g, 4.6, 3.3, .9);
-        if (z0.photo){ // ảnh thật treo trên vách gỗ
-          const pg = new THREE.Group(); pg.position.set(-1.6, 0, -d/2 + .3); g.add(pg);
-          box(pg, 3.5, 2.75, .14, '#6b4426', 0, 0, 0); box(pg, 3.5, .08, .2, '#3f2716', 0, 2.75, 0, {cast:false});
-          const tex = new THREE.TextureLoader().load(z0.photo); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-          const ph = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 2.32), new THREE.MeshBasicMaterial({map:tex, toneMapped:false})); ph.position.set(0, 1.5, .08); pg.add(ph);
-          box(pg, 3.22, 2.44, .03, '#f5efe6', 0, .28, .06, {cast:false});
-        }
         kpiBoard(g, 3.4, 2.6, -.5, z0);
         break;
       }
@@ -536,7 +599,7 @@ export function mountOffice(DATA){
     $('#p-body').innerHTML = `
       ${z0.photo ? `<img class="ph" src="${z0.photo}" alt="${z0.photoCaption || z0.name}"><div class="sub" style="margin:-4px 0 10px">${z0.photoCaption || ''}</div>` : ''}
       ${z0.metric ? `<div class="big"><b>${z0.metric.value}</b><span class="sub">${z0.metric.label}</span></div><div class="sub">${z0.metric.sub || ''}</div>` : ''}
-      ${team.length ? `<div class="sec">Nhân sự</div><div class="staff">${team.map((s, i) => `<div><span class="av" style="background:${i ? B.accent : z0.color}">${initials(s.name)}</span><span><b>${s.name}</b><small>${s.role || ''}</small></span></div>`).join('')}</div>` : ''}
+      ${team.length ? `<div class="sec">Nhân sự</div><div class="staff">${team.map((s, i) => `<div>${AV[s.name] ? `<img class="av" src="${AV[s.name]}" alt="">` : `<span class="av" style="background:${i ? B.accent : z0.color}">${initials(s.name)}</span>`}<span><b>${s.name}</b><small>${s.role || ''}</small></span></div>`).join('')}</div>` : ''}
       ${z0.agent ? `<div class="sec">AI agent</div><div class="staff"><div><span class="av" style="background:#0891b2">AI</span><span><b>${z0.agent}</b><small>${z0.agentDesc || 'Theo dõi việc, nhắc hạn, tổng hợp số liệu cho khu này'}</small></span></div></div>` : ''}
       ${z0.desc ? `<p class="desc">${z0.desc}</p>` : ''}
       ${(z0.tasks || []).length ? `<div class="sec">Việc đang theo dõi</div><ul class="tasks">${z0.tasks.map(t => `<li class="${t.state}"><i></i><span>${t.t}</span><small>${t.due || ''}</small></li>`).join('')}</ul>` : ''}`;
