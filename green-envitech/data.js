@@ -165,16 +165,16 @@ export default {
   ],
 
   walkers: [
-    { from: 'san-xuat', to: 'hub', icon: '📄' },
-    { from: 'van-phong', to: 'kinh-doanh', name: 'Phạm Thị Phượng', role: 'hỗ trợ sales', female: true, icon: '✓', shirt: '#ffffff' },
-    { from: 'kinh-doanh', to: 'sanh', icon: '🤝', iconColor: 'blue' },
-    { from: 'doi-tac', to: 'san-xuat', icon: '🧪', iconColor: 'amber', carry: 'box' },
-    { from: 'marketing', to: 'sang-lap', icon: '📊', iconColor: 'blue' },
+    { from: 'san-xuat', to: 'hub', icon: '📄', what: 'Khung hồ sơ môi trường cho khách mới' },
+    { from: 'van-phong', to: 'kinh-doanh', name: 'Phạm Thị Phượng', role: 'hỗ trợ sales', female: true, icon: '✓', shirt: '#ffffff', what: 'Hợp đồng chờ ký' },
+    { from: 'kinh-doanh', to: 'sanh', icon: '🤝', iconColor: 'blue', what: 'Báo giá cho khách đến tư vấn' },
+    { from: 'doi-tac', to: 'san-xuat', icon: '🧪', iconColor: 'amber', carry: 'box', what: 'Mẫu quan trắc' },
+    { from: 'marketing', to: 'sang-lap', icon: '📊', iconColor: 'blue', what: 'Slide làm việc với UBND' },
   ],
 
   ticker: [
-    '📄 {walkers} hồ sơ đang chuyển giữa các khối',
-    '🤖 7 AI agent đang theo dõi 179 việc',
-    '🎯 Mục tiêu 2027: 500 khách hàng doanh nghiệp',
+    { text: '📄 {walkers} hồ sơ đang chuyển giữa các khối', list: 'walkers' },
+    { text: '🤖 7 AI agent đang theo dõi 179 việc', zone: 'hub' },
+    { text: '⏰ {urgent} việc cần làm đến 31/12', list: 'urgent', by: '31/12', desc: 'Các việc chưa xong có hạn trong tháng 12, gom từ mọi khối.' },
   ],
 };

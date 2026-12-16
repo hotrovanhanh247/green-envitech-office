@@ -430,7 +430,7 @@ export function mountOffice(DATA){
     const pr = person(world, full[0].x, full[0].z, 0, {shirt:wk.shirt || (i%2 ? '#ffffff' : B.primary), female:!!wk.female, hair:wk.hair, carry:wk.carry || 'doc'});
     if (wk.name) nameTag(wk.name, wk.role, pr.p, 2.6);
     bubble(wk.icon || '📄', wk.iconColor || '', pr.p, 2.95);
-    walkers.push({pr, full, segs, total, s:(i*.37 % 1)*total, speed:1.45 + (i%3)*.15});
+    walkers.push({wk, pr, full, segs, total, s:(i*.37 % 1)*total, speed:1.45 + (i%3)*.15});
   });
 
   // ───────── gộp vật thể tĩnh (mỗi vật liệu một draw call) ─────────
@@ -451,9 +451,32 @@ export function mountOffice(DATA){
     for (const {mat, cast, recv, geos} of groups.values()){ const m = new THREE.Mesh(mergeGeometries(geos, false), mat); m.castShadow = cast; m.receiveShadow = recv; root.add(m); }
   })(world);
 
-  // ───────── ticker ─────────
-  const tick = (DATA.ticker || []).map(t => t.replace('{walkers}', walkers.length));
-  $('#ticker').innerHTML = tick.map(t => `<div class="tk">${t}</div>`).join('');
+  // ───────── ticker (bấm được → mở danh sách chi tiết) ─────────
+  const dayKey = d => { const m = [...String(d || '').matchAll(/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/g)].pop(); if (!m) return null; return (+(m[3] || DATA.year || new Date().getFullYear()))*10000 + (+m[2])*100 + (+m[1]); };
+  function urgentTasks(by){
+    const lim = dayKey(by), out = [];
+    for (const z0 of DATA.zones) for (const t of z0.tasks || []){ const k = dayKey(t.due); if (t.state !== 'done' && k != null && k <= lim) out.push({...t, zone:z0.id, zname:z0.name}); }
+    const rank = {late:0, doing:1, todo:2};
+    return out.sort((a, b) => (rank[a.state] - rank[b.state]) || (dayKey(a.due) - dayKey(b.due)));
+  }
+  const tickItems = (DATA.ticker || []).map(t => typeof t === 'string' ? {text:t, list:/\{walkers\}/.test(t) ? 'walkers' : null} : t);
+  const fill = t => t.text.replace('{walkers}', walkers.length).replace('{urgent}', () => urgentTasks(t.by).length);
+  $('#ticker').innerHTML = tickItems.map((t, i) => `<button class="tk" data-i="${i}">${fill(t)}</button>`).join('');
+  const zn = id => zones[id]?.z.name || id;
+  function openList(t){
+    panel.style.setProperty('--c', B.primary);
+    let rows = [], kicker = '';
+    if (t.list === 'walkers'){ kicker = 'Đang luân chuyển'; rows = walkers.map(w => ({cls:'doing', t:`${w.wk.icon || '📄'} ${w.wk.what || 'Hồ sơ'}`, sub:`${zn(w.wk.from)} → ${zn(w.wk.to)}`, zone:w.wk.to})); }
+    else if (t.list === 'urgent'){ kicker = `Hạn đến ${t.by}`; rows = urgentTasks(t.by).map(x => ({cls:x.state, t:x.t, sub:x.zname, due:x.due, zone:x.zone})); }
+    else if (t.rows){ kicker = t.kicker || ''; rows = t.rows; }
+    $('#p-owner').textContent = kicker;
+    $('#p-name').textContent = fill(t).replace(/^\S+\s/, '');
+    $('#p-body').innerHTML = (t.desc ? `<p class="desc" style="margin-top:0">${t.desc}</p>` : '') +
+      (rows.length ? `<ul class="tasks">${rows.map(r => `<li class="${r.cls || ''} go" data-zone="${r.zone || ''}"><i></i><span>${r.t}<em>${r.sub || ''}</em></span><small>${r.due || ''}</small></li>`).join('')}</ul><p class="sub" style="margin-top:10px">Bấm từng dòng để bay tới khu đó.</p>` : '<p class="sub">Không có mục nào.</p>');
+    panel.classList.add('open');
+  }
+  $('#ticker').addEventListener('click', e => { const b = e.target.closest('.tk'); if (!b) return; const t = tickItems[b.dataset.i]; if (t.zone && !t.list && !t.rows) openZone(t.zone); else openList(t); });
+  $('#p-body').addEventListener('click', e => { const li = e.target.closest('li.go'); if (li?.dataset.zone) openZone(li.dataset.zone); });
 
   // ───────── camera / interaction ─────────
   const HOME = {p:new THREE.Vector3(S*.78, S*.98, S*1.28), t:new THREE.Vector3(0, -1, S*.04)};
