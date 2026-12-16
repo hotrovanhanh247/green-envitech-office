@@ -20,8 +20,8 @@ export function mountOffice(DATA){
   // ───────── HUD ─────────
   document.body.insertAdjacentHTML('beforeend', `
     <canvas id="c" aria-label="Văn phòng 3D ${B.name}"></canvas><div id="labels"></div>
-    <div id="top"><div class="brand">${B.logo ? `<img src="${B.logo}" alt="${B.name}">` : `<div class="mark">${B.short}</div>`}<div><b>${DATA.title}</b><small>${DATA.subtitle}</small></div></div><div class="kpis" id="kpis" style="--n:${DATA.kpis.length}"></div></div>
-    <div id="alerts"></div><div id="ticker"></div>
+    <div id="top"><div class="brand">${B.logo ? `<img src="${B.logo}" alt="${B.name}">` : `<div class="mark">${B.short}</div>`}<div><b>${DATA.title}</b><small>${DATA.subtitle}</small><small class="clock" id="clock"></small></div></div><div class="kpis" id="kpis" style="--n:${DATA.kpis.length}"></div></div>
+    <div id="greet"></div><div id="alerts"></div><div id="ticker"></div>
     <div id="hint">Kéo để xoay · cuộn để phóng · bấm khu để xem · Esc về toàn cảnh</div>
     <aside id="panel" aria-live="polite"><button class="x" aria-label="Đóng">×</button><header><small id="p-owner"></small><h2 id="p-name"></h2></header><div class="body" id="p-body"></div></aside>
     <div id="load">Đang dựng văn phòng…</div>`);
@@ -520,6 +520,17 @@ export function mountOffice(DATA){
       L.el.style.transform = `translate(${(tmp.x+1)/2*W}px,${(1-tmp.y)/2*H}px) translate(-50%,-100%)`;
     }
   });
+  // đồng hồ giờ thật + câu chào theo buổi
+  const who = DATA.greetName || 'anh chị';
+  const GREET = [[0, 4, `khuya quá rồi, mời ${who.split(' ')[0]} ly Americano thật ngon ☕`], [4, 10, 'chúc buổi sáng đầy năng lượng, cà phê sữa đá sẵn rồi ☕'],
+    [10, 13, 'trưa rồi, nghỉ tay ăn cơm cho khoẻ 🍱'], [13, 18, 'buổi chiều làm việc hiệu quả nhé, có trà đào mát lạnh 🍑'], [18, 22, 'tối rồi, các agent vẫn đang trực thay anh 🌙'], [22, 24, 'muộn rồi, mời ly trà gừng ấm rồi nghỉ ngơi nhé 🍵']];
+  const pad = n => String(n).padStart(2, '0');
+  function tickClock(){
+    const d = new Date(), h = d.getHours();
+    $('#clock').textContent = `Trực tiếp · ${pad(h)}:${pad(d.getMinutes())} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    $('#greet').innerHTML = `<b>Xin chào ${who}</b>, ${GREET.find(([a, b]) => h >= a && h < b)[2]}`;
+  }
+  tickClock(); setInterval(tickClock, 20000);
   $('#load').remove();
   window.__done = true;
 }

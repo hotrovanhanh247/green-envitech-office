@@ -14,6 +14,7 @@ export default {
   title: 'Văn phòng AI · Green EnviTech',
   subtitle: 'Giải pháp Công nghệ xanh và Môi trường Việt Nam · Hà Nội – Hải Phòng',
   wallTitle: '100 ngày đầu · 18/8–25/11/2026',
+  greetName: 'anh Willy',
   layout: { cols: 3, rows: 3 },
 
   kpis: [
