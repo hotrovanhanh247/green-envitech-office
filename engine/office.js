@@ -31,14 +31,14 @@ export function mountOffice(DATA){
   const canvas = $('#c');
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, .5, 500);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.maxPolarAngle = 1.2; controls.minDistance = 10; controls.maxDistance = 160;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd6dde6, 1.7));
-  const sun = new THREE.DirectionalLight(0xfff8f0, 2.3);
+  scene.add(new THREE.HemisphereLight(0xf4f0ff, 0xd8c9d6, 1.25));
+  const sun = new THREE.DirectionalLight(0xffe6c8, 3.1);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 4;
   scene.add(sun, sun.target);
 
@@ -66,7 +66,7 @@ export function mountOffice(DATA){
   const world = new THREE.Group(); scene.add(world);
   const S = Math.max(TW, TD);
   Object.assign(sun.shadow.camera, {left:-S*.8, right:S*.8, top:S*.8, bottom:-S*.8, near:1, far:200});
-  sun.position.set(-S*.35, S*1.1, S*.6);
+  sun.position.set(-S*.75, S*.72, S*.42);
 
   // slab + wood floor
   box(world, TW+2*M, .5, TD+2*M, '#f1f5f9', 0, -.5, 0, {cast:false});
@@ -79,7 +79,7 @@ export function mountOffice(DATA){
   wood.wrapS = wood.wrapT = THREE.RepeatWrapping; wood.repeat.set((TW+2*M)/6, (TD+2*M)/6);
   plane(world, TW+2*M, TD+2*M, new THREE.MeshStandardMaterial({map:wood, roughness:.6}), 0, .005, 0);
   // walkways (grey with border)
-  const walkM = mat('#d6dbe2', {roughness:.8}), edgeM = mat('#c2c9d3');
+  const walkM = mat('#ddd3dd', {roughness:.85}), edgeM = mat('#c9bccb');
   const walk = (x, z, w, d) => { plane(world, w, d, walkM, x, .02, z); };
   for (let r = 0; r < rows-1; r++) walk(0, corridorZ(r), TW+2*M, GZ);
   for (let c = 0; c < cols-1; c++) walk(walkX(c), 0, GX, TD+2*M);
@@ -134,20 +134,44 @@ export function mountOffice(DATA){
 
   // ───────── furniture kit ─────────
   const C = {desk:'#fbfbfa', leg:'#a3adbb', chair:B.primary, screen:'#0f172a', pot:'#f8fafc', leaf:'#4f9a5c', skin:'#f3cfb3'};
-  const scrM = new THREE.MeshStandardMaterial({color:'#1e3a8a', emissive:'#3b82f6', emissiveIntensity:.8, roughness:.3});
+  // màn hình: hình nền rực màu như ảnh thật
+  const SCR = [
+    (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#fb923c'); g.addColorStop(.55, '#f472b6'); g.addColorStop(1, '#6366f1'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#312e81'; x.beginPath(); x.moveTo(0, h); x.lineTo(w*.3, h*.55); x.lineTo(w*.5, h*.75); x.lineTo(w*.75, h*.45); x.lineTo(w, h*.7); x.lineTo(w, h); x.fill(); x.fillStyle = '#fde68a'; x.beginPath(); x.arc(w*.7, h*.3, 14, 0, 7); x.fill(); },
+    (x, w, h) => { x.fillStyle = '#1e40af'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(14, 14, w*.45, 10); x.fillRect(14, 32, w*.3, 8); x.beginPath(); x.arc(w*.72, h*.5, h*.26, 0, 7); x.fill(); x.fillStyle = '#93c5fd'; for (let i = 0; i < 5; i++) x.fillRect(14, 60 + i*14, w*.4 - i*10, 7); },
+    (x, w, h) => { x.fillStyle = '#0f172a'; x.fillRect(0, 0, w, h); const cs = ['#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#f472b6']; for (let i = 0; i < 9; i++){ x.fillStyle = cs[i%5]; x.fillRect(12 + (i%3)*10, 12 + i*13, 30 + (i*37)%90, 6); } },
+    (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, B.navy || '#0f1f4d'); g.addColorStop(1, B.primary); x.fillStyle = g; x.fillRect(0, 0, w, h); x.strokeStyle = B.accent; x.lineWidth = 5; x.beginPath(); for (let i = 0; i <= 10; i++){ const px = 12 + i*(w-24)/10, py = h*.75 - Math.sin(i*.8)*14 - i*5; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); x.fillStyle = '#fff'; x.fillRect(12, 12, 60, 10); },
+  ].map(f => new THREE.MeshBasicMaterial({map:ctex(256, 160, f), toneMapped:false}));
+  let scrN = 0;
+  const blackM = mat('#1f2328', {roughness:.5}), topM = mat('#fbfbfa', {roughness:.45}), mugM = mat('#f97316'), kbM = mat('#e5e7eb');
+  // bàn: người ngồi ở phía +z (cục bộ), 2 màn hình ở phía −z quay về người ngồi
   function desk(g, x, z, rot=0){
     const d = new THREE.Group(); d.position.set(x, 0, z); d.rotation.y = rot; g.add(d);
-    box(d, 1.6, .06, .8, C.desk, 0, .74, 0);
-    box(d, .06, .74, .7, C.leg, -.76, 0, 0, {recv:false}); box(d, .06, .74, .7, C.leg, .76, 0, 0, {recv:false});
-    box(d, .08, .26, .08, '#64748b', 0, .8, -.24, {recv:false});
-    box(d, .78, .48, .05, C.screen, 0, 1.04, -.26);
-    const s = new THREE.Mesh(GC.scr ??= new THREE.PlaneGeometry(.7, .4), scrM); s.position.set(0, 1.28, -.232); d.add(s);
-    box(d, .46, .02, .15, '#e2e8f0', 0, .8, .08, {cast:false});
+    box(d, 1.7, .05, .8, topM, 0, .74, 0);
+    for (const lx of [-.8, .8]){ box(d, .05, .74, .05, blackM, lx, 0, -.35, {recv:false}); box(d, .05, .74, .05, blackM, lx, 0, .35, {recv:false}); box(d, .05, .05, .72, blackM, lx, .05, 0, {recv:false}); }
+    for (const mx of [-.37, .37]){
+      box(d, .05, .2, .05, blackM, mx, .79, -.27, {recv:false}); box(d, .22, .02, .14, blackM, mx, .79, -.27, {cast:false});
+      box(d, .68, .42, .04, blackM, mx, .96, -.27);
+      const sc = new THREE.Mesh(GC.scr2 ??= new THREE.PlaneGeometry(.62, .36), SCR[scrN++ % SCR.length]); sc.position.set(mx, 1.17, -.248); d.add(sc);
+    }
+    box(d, .5, .02, .16, kbM, -.05, .79, .1, {cast:false}); box(d, .08, .02, .12, kbM, .38, .79, .12, {cast:false});
+    cyl(d, .045, .04, .1, mugM, .62, .79, .05, 12);
+    return d;
   }
+  // ghế xoay chân sao, lưng ở phía +z (cục bộ)
   function chair(g, x, z, rot=0, color=C.chair){
     const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = rot; g.add(c);
-    cyl(c, .04, .04, .4, '#475569', 0, 0, 0, 8); cyl(c, .26, .26, .04, '#334155', 0, 0, 0, 10);
-    box(c, .52, .09, .5, color, 0, .4, 0); box(c, .5, .55, .08, color, 0, .48, .24);
+    for (let k = 0; k < 5; k++){ const a = k*Math.PI*2/5; const leg = box(c, .05, .04, .3, blackM, Math.sin(a)*.15, .04, Math.cos(a)*.15, {recv:false}); leg.rotation.y = a; }
+    cyl(c, .035, .035, .36, '#4b5563', 0, .06, 0, 8);
+    box(c, .5, .08, .48, color, 0, .42, 0);
+    box(c, .46, .56, .07, color, 0, .52, .24);
+    box(c, .05, .2, .3, blackM, -.27, .46, 0); box(c, .05, .2, .3, blackM, .27, .46, 0);
+  }
+  // đèn thả hình chóp
+  const lampM = mat(B.navy || '#1e3a8a', {roughness:.4}), bulbM = new THREE.MeshBasicMaterial({color:'#fff7d6', toneMapped:false});
+  function pendant(g, x, z){
+    cyl(g, .008, .008, 1.1, '#111827', x, 2.55, z, 4);
+    const sh = new THREE.Mesh(GC.cone ??= new THREE.ConeGeometry(.26, .3, 20, 1, true), lampM); sh.position.set(x, 2.45, z); sh.material.side = THREE.DoubleSide; sh.castShadow = false; g.add(sh);
+    const b = new THREE.Mesh(GC.bulb ??= new THREE.SphereGeometry(.07, 10, 8), bulbM); b.position.set(x, 2.33, z); g.add(b);
   }
   function topiary(g, x, z, s=1){
     cyl(g, .26*s, .2*s, .5*s, C.pot, x, 0, z, 16);
@@ -256,18 +280,31 @@ export function mountOffice(DATA){
   function seatStaff(g, z0, x0, x1, zc){
     const list = z0.staff || [];
     const pairs = Math.ceil(list.length/2);
-    const span = Math.min(x1 - x0, pairs*2.3);
+    const span = Math.min(x1 - x0, pairs*2.1);
     list.forEach((s, i) => {
-      const k = Math.floor(i/2), side = i%2 ? 1 : -1;
+      const k = Math.floor(i/2), side = i%2 ? 1 : -1, rot = side > 0 ? 0 : Math.PI;
       const x = x0 + (pairs === 1 ? span/2 : (k + .5) * span/pairs);
-      const z = zc + side*.85;
-      desk(g, x, zc + side*.42, side > 0 ? Math.PI : 0);
-      chair(g, x, z + side*.22, side > 0 ? Math.PI : 0);
-      const pr = person(g, x, z + side*.05, side > 0 ? Math.PI : 0, {seated:true, shirt:s.shirt || (i%3 === 0 ? '#ffffff' : B.primary), female:!!s.female, hair:s.hair});
+      desk(g, x, zc + side*.42, rot);
+      chair(g, x, zc + side*1.2, rot);
+      const pr = person(g, x, zc + side*1.08, rot, {seated:true, shirt:s.shirt || (i%3 === 0 ? '#ffffff' : B.primary), female:!!s.female, hair:s.hair});
       if (s.name) nameTag(s.name, s.role, pr.p, 2.3);
       if (s.icon) bubble(s.icon, s.iconColor, pr.p, 2.75);
+      if (side < 0) pendant(g, x, zc);
     });
-    if (pairs) box(g, span, .4, .05, mat(B.primary, {roughness:.5}), x0 + span/2, .8, zc, {cast:false});
+    if (pairs) box(g, span, .36, .04, mat(B.primary, {roughness:.5}), x0 + span/2, .77, zc, {cast:false});
+  }
+
+  // vách lửng sơn màu khu (mặt trong đậm), mép trên trắng, chân gỗ
+  function halfWalls(g, z0, w, d, dz, c){
+    const col = new THREE.Color(z0.color).lerp(new THREE.Color(B.navy || '#101f4d'), .35);
+    const wallC = mat('#' + col.getHexString(), {roughness:.7}), capM = mat('#ffffff', {roughness:.4}), baseM = mat('#c08a55', {roughness:.6});
+    const H = 1.15, T = .16;
+    const run = (len, x, z, horiz) => { const W = horiz ? len : T, D = horiz ? T : len;
+      box(g, W, H, D, wallC, x, 0, z); box(g, W + (horiz ? 0 : .06), .06, D + (horiz ? .06 : 0), capM, x, H, z, {cast:false}); box(g, W + (horiz ? 0 : .02), .1, D + (horiz ? .02 : 0), baseM, x, 0, z, {cast:false}); };
+    const zE = dz*(d/2), seg = w/2 - 1.2;
+    run(seg, -w/2 + seg/2, zE, true); run(seg, w/2 - seg/2, zE, true);
+    run(d, w/2, 0, false);
+    if (c > 0) run(d, -w/2, 0, false);
   }
 
   function buildZone(z0){
@@ -303,11 +340,7 @@ export function mountOffice(DATA){
       }
       default: { // phòng ban làm việc
         if (z0.glass) glassRoom(g, w, d, door, {skip});
-        else { // vách thấp gỗ + bồn cây phía hành lang
-          const zEdge = dz*(d/2);
-          box(g, w/2 - 1.3, .85, .3, '#b98a57', -w/4 - .65, 0, zEdge); box(g, w/2 - 1.3, .85, .3, '#b98a57', w/4 + .65, 0, zEdge);
-          box(g, w/2 - 1.3, .06, .36, '#f8fafc', -w/4 - .65, .85, zEdge, {cast:false}); box(g, w/2 - 1.3, .06, .36, '#f8fafc', w/4 + .65, .85, zEdge, {cast:false});
-        }
+        else halfWalls(g, z0, w, d, dz, c);
         seatStaff(g, z0, -w/2 + .9, w/2 - 2.6, -dz*.6);
         kpiBoard(g, w/2 - 1.4, -dz*(d/2 - 1.1) , dz > 0 ? -.45 : Math.PI + .45, z0);
         props(g, z0, w, d, dz);
