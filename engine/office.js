@@ -20,9 +20,8 @@ export function mountOffice(DATA){
   // ───────── HUD ─────────
   document.body.insertAdjacentHTML('beforeend', `
     <canvas id="c" aria-label="Văn phòng 3D ${B.name}"></canvas><div id="labels"></div>
-    <div id="top"><div class="brand">${B.logo ? `<img src="${B.logo}" alt="${B.name}">` : `<div class="mark">${B.short}</div>`}<div><b>${DATA.title}</b><small>${DATA.subtitle}</small><small class="clock" id="clock"></small></div></div><div class="kpis" id="kpis" style="--n:${DATA.kpis.length}"></div></div>
-    <div id="greet"></div><div id="alerts"></div><div id="ticker"></div>
-    <div id="hint">Kéo để xoay · cuộn để phóng · bấm khu để xem · Esc về toàn cảnh</div>
+    <div id="top"><div class="lcol"><div class="brand">${B.logo ? `<img src="${B.logo}" alt="${B.name}">` : `<div class="mark">${B.short}</div>`}<div><b>${DATA.title}</b><small>${DATA.subtitle}</small><small class="clock" id="clock"></small></div></div><div id="greet"></div></div><div class="kpis" id="kpis" style="--n:${DATA.kpis.length}"></div></div>
+    <div id="bottom"><div id="alerts"></div><div id="ticker"></div><div id="hint">Kéo để xoay · cuộn để phóng · bấm khu để xem · Esc về toàn cảnh</div></div>
     <aside id="panel" aria-live="polite"><button class="x" aria-label="Đóng">×</button><header><small id="p-owner"></small><h2 id="p-name"></h2></header><div class="body" id="p-body"></div></aside>
     <div id="load">Đang dựng văn phòng…</div>`);
   $('#kpis').innerHTML = DATA.kpis.map(k => `<div class="kpi ${k.tone||''}"><span>${k.label}</span><b>${k.value}</b>${k.bar!=null?`<div class="bar"><i style="width:${k.bar*100}%"></i></div>`:`<small>${k.sub||''}</small>`}</div>`).join('');
