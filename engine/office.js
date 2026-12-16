@@ -477,7 +477,7 @@ export function mountOffice(DATA){
       ${(z0.tasks || []).length ? `<div class="sec">Việc đang theo dõi</div><ul class="tasks">${z0.tasks.map(t => `<li class="${t.state}"><i></i><span>${t.t}</span><small>${t.due || ''}</small></li>`).join('')}</ul>` : ''}`;
     panel.classList.add('open');
     const c = o.g.position.clone();
-    const sh = innerWidth > 720 ? 3 : 0; flyTo(c.clone().add(new THREE.Vector3(5 + sh, 15, 10)), c.clone().add(new THREE.Vector3(sh, .4, innerWidth > 720 ? 0 : 2.5)));
+    const sh = innerWidth > 720 ? 3.2 : 0, dz2 = innerWidth > 720 ? 0 : 3; flyTo(c.clone().add(new THREE.Vector3(8 + sh, 22, 17 + dz2)), c.clone().add(new THREE.Vector3(sh, 0, dz2)));
   }
   function overview(){ panel.classList.remove('open'); flyTo(HOME.p.clone(), HOME.t.clone()); }
   $('#panel .x').onclick = overview;
