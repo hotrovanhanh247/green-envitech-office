@@ -278,7 +278,8 @@ export function mountOffice(DATA){
   function zoneDoor(z0){ const [c, r] = z0.cell; const s = doorSide(r); return new THREE.Vector3(cellX(c), 0, cellZ(r) + (s === 'front' ? CD/2 : -CD/2)); }
 
   function seatStaff(g, z0, x0, x1, zc){
-    const list = z0.staff || [];
+    const list = [...(z0.staff || [])];
+    while (list.length < (z0.seats ?? 6)) list.push(null);   // bàn trống cho kín phòng
     const pairs = Math.ceil(list.length/2);
     const span = Math.min(x1 - x0, pairs*2.1);
     list.forEach((s, i) => {
@@ -286,10 +287,11 @@ export function mountOffice(DATA){
       const x = x0 + (pairs === 1 ? span/2 : (k + .5) * span/pairs);
       desk(g, x, zc + side*.42, rot);
       chair(g, x, zc + side*1.2, rot);
+      if (side < 0) pendant(g, x, zc);
+      if (!s) return;
       const pr = person(g, x, zc + side*1.08, rot, {seated:true, shirt:s.shirt || (i%3 === 0 ? '#ffffff' : B.primary), female:!!s.female, hair:s.hair});
       if (s.name) nameTag(s.name, s.role, pr.p, 2.3);
       if (s.icon) bubble(s.icon, s.iconColor, pr.p, 2.75);
-      if (side < 0) pendant(g, x, zc);
     });
     if (pairs) box(g, span, .36, .04, mat(B.primary, {roughness:.5}), x0 + span/2, .77, zc, {cast:false});
   }
