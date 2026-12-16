@@ -337,6 +337,13 @@ export function mountOffice(DATA){
         box(wbG, .06, 1, .06, '#94a3b8', -.9, 0, 0); box(wbG, .06, 1, .06, '#94a3b8', .9, 0, 0);
         const wm = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.2), new THREE.MeshStandardMaterial({map:wb, roughness:.4})); wm.position.set(0, 1.62, .03); wbG.add(wm); box(wbG, 2.08, 1.28, .05, '#e2e8f0', 0, .98, 0);
         topiary(g, -4.6, -3.4, .9); topiary(g, 4.6, 3.3, .9);
+        if (z0.photo){ // ảnh thật treo trên vách gỗ
+          const pg = new THREE.Group(); pg.position.set(-1.6, 0, -d/2 + .3); g.add(pg);
+          box(pg, 3.5, 2.75, .14, '#6b4426', 0, 0, 0); box(pg, 3.5, .08, .2, '#3f2716', 0, 2.75, 0, {cast:false});
+          const tex = new THREE.TextureLoader().load(z0.photo); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+          const ph = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 2.32), new THREE.MeshBasicMaterial({map:tex, toneMapped:false})); ph.position.set(0, 1.5, .08); pg.add(ph);
+          box(pg, 3.22, 2.44, .03, '#f5efe6', 0, .28, .06, {cast:false});
+        }
         kpiBoard(g, 3.4, 2.6, -.5, z0);
         break;
       }
@@ -527,6 +534,7 @@ export function mountOffice(DATA){
     $('#p-name').textContent = z0.name;
     const team = [...(z0.staff || []), ...(z0.extra || [])].filter(s => s && s.name);
     $('#p-body').innerHTML = `
+      ${z0.photo ? `<img class="ph" src="${z0.photo}" alt="${z0.photoCaption || z0.name}"><div class="sub" style="margin:-4px 0 10px">${z0.photoCaption || ''}</div>` : ''}
       ${z0.metric ? `<div class="big"><b>${z0.metric.value}</b><span class="sub">${z0.metric.label}</span></div><div class="sub">${z0.metric.sub || ''}</div>` : ''}
       ${team.length ? `<div class="sec">Nhân sự</div><div class="staff">${team.map((s, i) => `<div><span class="av" style="background:${i ? B.accent : z0.color}">${initials(s.name)}</span><span><b>${s.name}</b><small>${s.role || ''}</small></span></div>`).join('')}</div>` : ''}
       ${z0.agent ? `<div class="sec">AI agent</div><div class="staff"><div><span class="av" style="background:#0891b2">AI</span><span><b>${z0.agent}</b><small>${z0.agentDesc || 'Theo dõi việc, nhắc hạn, tổng hợp số liệu cho khu này'}</small></span></div></div>` : ''}

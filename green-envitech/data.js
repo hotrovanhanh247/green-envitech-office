@@ -37,9 +37,10 @@ export default {
       id: 'sang-lap', cell: [0, 0], type: 'meeting', color: '#6366f1',
       name: 'Hội đồng sáng lập', lead: 'Ông Nguyễn Duy Sự', status: 'ok',
       board: 'Chuỗi giá trị',
+      photo: './assets/phong-tra.jpg', photoCaption: 'Phòng trà của Chủ tịch Nguyễn Duy Sự',
       metric: { label: 'Sáng lập viên', value: '3', sub: 'mỗi lĩnh vực một người chịu trách nhiệm cuối cùng' },
       staff: [
-        { name: 'Nguyễn Duy Sự', role: 'Tổng Giám đốc · điều hành & kinh doanh' },
+        { name: 'Nguyễn Duy Sự', role: 'Chủ tịch HĐQT · điều hành & kinh doanh' },
         { name: 'Bùi Đức Huy', role: 'Phụ trách nghiệp vụ môi trường', hair: '#1f2937' },
         { name: 'Nguyễn Quang Minh', role: 'Giám đốc Công nghệ', shirt: '#21409a' },
         null,

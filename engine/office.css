@@ -60,6 +60,7 @@ button.tk::after{content:'›';font-weight:800;color:var(--brand);margin-left:2p
 #panel h2{margin:2px 0 0;font-size:18px}
 #panel .x{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:8px;width:28px;height:28px;cursor:pointer;font-size:16px}
 #panel .body{padding:14px 16px;overflow:auto}
+.ph{display:block;width:100%;border-radius:12px;margin:0 0 10px;aspect-ratio:4/3;object-fit:cover}
 .big{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px}.big b{font-size:28px;font-variant-numeric:tabular-nums;color:var(--navy)}
 .sub{color:var(--muted);font-size:13px}
 .sec{margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
